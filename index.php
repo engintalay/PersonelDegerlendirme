@@ -8,6 +8,7 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.23/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 </head>
 <body>
     <!-- Header -->
@@ -247,7 +248,10 @@
                             <i class="fas fa-filter"></i> Filtrele
                         </button>
                         <button class="btn-pdf" onclick="exportToPDF()">
-                            <i class="fas fa-file-pdf"></i> PDF İndir
+                            <i class="fas fa-file-pdf"></i> PDF İndir (Tablo)
+                        </button>
+                        <button class="btn-pdf" onclick="exportVisualPDF()" style="background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);">
+                            <i class="fas fa-image"></i> Görsel PDF İndir
                         </button>
                         <button class="btn-excel" onclick="exportToExcel()">
                             <i class="fas fa-file-excel"></i> Excel İndir

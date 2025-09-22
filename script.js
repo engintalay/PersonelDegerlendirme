@@ -512,6 +512,24 @@ function debounce(func, wait) {
     };
 }
 
+// Türkçe karakter dönüştürme fonksiyonu
+function convertTurkishText(text) {
+    if (!text) return '';
+    
+    const turkishChars = {
+        'ç': 'c', 'Ç': 'C',
+        'ğ': 'g', 'Ğ': 'G', 
+        'ı': 'i', 'İ': 'I',
+        'ö': 'o', 'Ö': 'O',
+        'ş': 's', 'Ş': 'S',
+        'ü': 'u', 'Ü': 'U'
+    };
+    
+    return text.replace(/[çÇğĞıİöÖşŞüÜ]/g, function(match) {
+        return turkishChars[match] || match;
+    });
+}
+
 // Filtreleme işlemini optimize etme
 const debouncedFilter = debounce(filterReports, 300);
 
@@ -739,29 +757,29 @@ function exportToPDF() {
         format: 'a4'
     });
     
-    // Türkçe font desteği için
-    doc.setFont('helvetica');
+    // Türkçe font desteği için - Times veya Courier kullan
+    doc.setFont('times', 'normal');
     
     // Başlık
     doc.setFontSize(20);
     doc.setTextColor(102, 126, 234);
-    doc.text('Personel Değerlendirme Raporu', 148, 25, { align: 'center' });
+    doc.text(convertTurkishText('Personel Değerlendirme Raporu'), 148, 25, { align: 'center' });
     
     // Tarih bilgisi
     doc.setFontSize(12);
     doc.setTextColor(100, 100, 100);
     const today = new Date().toLocaleDateString('tr-TR');
-    doc.text(`Rapor Tarihi: ${today}`, 148, 35, { align: 'center' });
+    doc.text(convertTurkishText(`Rapor Tarihi: ${today}`), 148, 35, { align: 'center' });
     
     // Filtre bilgileri
     let filterInfo = '';
     if (employeeFilter) filterInfo += `Personel: ${employeeFilter} | `;
-    if (dateFromFilter) filterInfo += `Başlangıç: ${formatDate(dateFromFilter)} | `;
-    if (dateToFilter) filterInfo += `Bitiş: ${formatDate(dateToFilter)}`;
+    if (dateFromFilter) filterInfo += `Baslangic: ${formatDate(dateFromFilter)} | `;
+    if (dateToFilter) filterInfo += `Bitis: ${formatDate(dateToFilter)}`;
     
     if (filterInfo) {
         doc.setFontSize(10);
-        doc.text(`Filtreler: ${filterInfo}`, 148, 42, { align: 'center' });
+        doc.text(convertTurkishText(`Filtreler: ${filterInfo}`), 148, 42, { align: 'center' });
     }
     
     // Özet istatistikler
@@ -773,14 +791,14 @@ function exportToPDF() {
     doc.setFontSize(11);
     doc.setTextColor(0, 0, 0);
     const statsY = filterInfo ? 55 : 50;
-    doc.text(`Toplam Personel: ${totalPersonel} | Toplam Değerlendirme: ${totalEvaluations} | Ortalama Puan: ${averageScore}/10 | En Yüksek Puan: ${highestScore}/10`, 148, statsY, { align: 'center' });
+    doc.text(convertTurkishText(`Toplam Personel: ${totalPersonel} | Toplam Degerlendirme: ${totalEvaluations} | Ortalama Puan: ${averageScore}/10 | En Yuksek Puan: ${highestScore}/10`), 148, statsY, { align: 'center' });
     
     // Tablo verileri hazırla
     const tableData = filteredEvaluations
         .sort((a, b) => new Date(b.evaluationDate) - new Date(a.evaluationDate))
         .map(evaluation => [
-            evaluation.employeeName,
-            evaluation.employeePosition,
+            convertTurkishText(evaluation.employeeName),
+            convertTurkishText(evaluation.employeePosition),
             formatDate(evaluation.evaluationDate),
             `${evaluation.ratings.workQuality}/10`,
             `${evaluation.ratings.teamwork}/10`,
@@ -792,19 +810,31 @@ function exportToPDF() {
     
     // Tablo oluştur
     doc.autoTable({
-        head: [['Personel', 'Pozisyon', 'Tarih', 'İş Kalitesi', 'Takım Çalış.', 'İletişim', 'Sorumluluk', 'Yaratıcılık', 'Ortalama']],
+        head: [[
+            convertTurkishText('Personel'), 
+            convertTurkishText('Pozisyon'), 
+            'Tarih', 
+            convertTurkishText('Is Kalitesi'), 
+            convertTurkishText('Takim Calis.'), 
+            convertTurkishText('Iletisim'), 
+            convertTurkishText('Sorumluluk'), 
+            convertTurkishText('Yaraticilik'), 
+            'Ortalama'
+        ]],
         body: tableData,
         startY: statsY + 10,
         styles: {
             fontSize: 8,
             cellPadding: 2,
             lineColor: [200, 200, 200],
-            lineWidth: 0.1
+            lineWidth: 0.1,
+            font: 'times'
         },
         headStyles: {
             fillColor: [102, 126, 234],
             textColor: [255, 255, 255],
-            fontStyle: 'bold'
+            fontStyle: 'bold',
+            font: 'times'
         },
         alternateRowStyles: {
             fillColor: [248, 250, 252]
@@ -827,7 +857,7 @@ function exportToPDF() {
     const pageHeight = doc.internal.pageSize.height;
     doc.setFontSize(8);
     doc.setTextColor(150, 150, 150);
-    doc.text('Personel Değerlendirme Sistemi tarafından oluşturulmuştur.', 148, pageHeight - 10, { align: 'center' });
+    doc.text(convertTurkishText('Personel Degerlendirme Sistemi tarafindan olusturulmustur.'), 148, pageHeight - 10, { align: 'center' });
     
     // PDF'i kaydet
     const fileName = `personel_degerlendirme_raporu_${new Date().toISOString().split('T')[0]}.pdf`;
@@ -938,16 +968,16 @@ function exportDetailedPersonnelReport() {
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF();
     
-    doc.setFont('helvetica');
+    doc.setFont('times');
     
     // Başlık
     doc.setFontSize(18);
     doc.setTextColor(102, 126, 234);
-    doc.text('Detaylı Personel Değerlendirme Raporu', 105, 20, { align: 'center' });
+    doc.text(convertTurkishText('Detayli Personel Degerlendirme Raporu'), 105, 20, { align: 'center' });
     
     doc.setFontSize(10);
     doc.setTextColor(100, 100, 100);
-    doc.text(`Rapor Tarihi: ${new Date().toLocaleDateString('tr-TR')}`, 105, 28, { align: 'center' });
+    doc.text(convertTurkishText(`Rapor Tarihi: ${new Date().toLocaleDateString('tr-TR')}`), 105, 28, { align: 'center' });
     
     let yPosition = 40;
     
@@ -960,7 +990,7 @@ function exportDetailedPersonnelReport() {
         // Personel adı
         doc.setFontSize(14);
         doc.setTextColor(0, 0, 0);
-        doc.text(`${personnel.name} - ${personnel.position}`, 20, yPosition);
+        doc.text(convertTurkishText(`${personnel.name} - ${personnel.position}`), 20, yPosition);
         yPosition += 8;
         
         // İstatistikler
@@ -971,23 +1001,23 @@ function exportDetailedPersonnelReport() {
             avgScores[criterion] = (scores.reduce((sum, score) => sum + score, 0) / scores.length).toFixed(1);
         });
         
-        doc.text(`Değerlendirme Sayısı: ${personnel.evaluations.length}`, 20, yPosition);
+        doc.text(convertTurkishText(`Degerlendirme Sayisi: ${personnel.evaluations.length}`), 20, yPosition);
         yPosition += 5;
-        doc.text(`İş Kalitesi Ort.: ${avgScores.workQuality}/10`, 20, yPosition);
+        doc.text(convertTurkishText(`Is Kalitesi Ort.: ${avgScores.workQuality}/10`), 20, yPosition);
         yPosition += 5;
-        doc.text(`Takım Çalışması Ort.: ${avgScores.teamwork}/10`, 20, yPosition);
+        doc.text(convertTurkishText(`Takim Calismasi Ort.: ${avgScores.teamwork}/10`), 20, yPosition);
         yPosition += 5;
-        doc.text(`İletişim Ort.: ${avgScores.communication}/10`, 20, yPosition);
+        doc.text(convertTurkishText(`Iletisim Ort.: ${avgScores.communication}/10`), 20, yPosition);
         yPosition += 5;
-        doc.text(`Sorumluluk Ort.: ${avgScores.responsibility}/10`, 20, yPosition);
+        doc.text(convertTurkishText(`Sorumluluk Ort.: ${avgScores.responsibility}/10`), 20, yPosition);
         yPosition += 5;
-        doc.text(`Yaratıcılık Ort.: ${avgScores.creativity}/10`, 20, yPosition);
+        doc.text(convertTurkishText(`Yaraticilik Ort.: ${avgScores.creativity}/10`), 20, yPosition);
         yPosition += 5;
         
         const overallAvg = (Object.values(avgScores).reduce((sum, score) => sum + parseFloat(score), 0) / Object.keys(avgScores).length).toFixed(1);
         doc.setFontSize(12);
         doc.setTextColor(102, 126, 234);
-        doc.text(`Genel Ortalama: ${overallAvg}/10`, 20, yPosition);
+        doc.text(convertTurkishText(`Genel Ortalama: ${overallAvg}/10`), 20, yPosition);
         yPosition += 15;
         
         // Ayırıcı çizgi
@@ -1000,4 +1030,184 @@ function exportDetailedPersonnelReport() {
     
     doc.save(`detayli_personel_raporu_${new Date().toISOString().split('T')[0]}.pdf`);
     showSuccessModal('Detaylı personel raporu başarıyla indirildi!');
+}
+
+// Görsel PDF Export (HTML2Canvas kullanarak)
+async function exportVisualPDF() {
+    try {
+        showLoading(true);
+        
+        // Mevcut filtrelenmiş verileri al
+        const employeeFilter = document.getElementById('filterEmployee').value;
+        const dateFromFilter = document.getElementById('filterDateFrom').value;
+        const dateToFilter = document.getElementById('filterDateTo').value;
+        
+        let filteredEvaluations = evaluations;
+        
+        if (employeeFilter) {
+            filteredEvaluations = filteredEvaluations.filter(e => e.employeeName === employeeFilter);
+        }
+        
+        if (dateFromFilter) {
+            filteredEvaluations = filteredEvaluations.filter(e => e.evaluationDate >= dateFromFilter);
+        }
+        
+        if (dateToFilter) {
+            filteredEvaluations = filteredEvaluations.filter(e => e.evaluationDate <= dateToFilter);
+        }
+        
+        if (filteredEvaluations.length === 0) {
+            showSuccessModal('PDF oluşturulacak veri bulunmamaktadır!');
+            return;
+        }
+        
+        // Geçici HTML raporu oluştur
+        const reportHTML = createPrintableReport(filteredEvaluations, {
+            employeeFilter,
+            dateFromFilter,
+            dateToFilter
+        });
+        
+        // Geçici div oluştur
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = reportHTML;
+        tempDiv.style.position = 'absolute';
+        tempDiv.style.left = '-9999px';
+        tempDiv.style.top = '-9999px';
+        tempDiv.style.width = '210mm';
+        tempDiv.style.backgroundColor = 'white';
+        tempDiv.style.fontFamily = 'Arial, sans-serif';
+        tempDiv.style.fontSize = '12px';
+        tempDiv.style.padding = '20px';
+        
+        document.body.appendChild(tempDiv);
+        
+        // HTML2Canvas ile görüntüye çevir
+        const canvas = await html2canvas(tempDiv, {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: 'white',
+            width: 794, // A4 genişliği
+            height: 1123 // A4 yüksekliği
+        });
+        
+        // Geçici div'i kaldır
+        document.body.removeChild(tempDiv);
+        
+        // PDF oluştur
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF('p', 'mm', 'a4');
+        
+        const imgData = canvas.toDataURL('image/png');
+        const imgWidth = 210; // A4 genişliği mm
+        const pageHeight = 295; // A4 yüksekliği mm
+        const imgHeight = (canvas.height * imgWidth) / canvas.width;
+        let heightLeft = imgHeight;
+        
+        let position = 0;
+        
+        pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+        heightLeft -= pageHeight;
+        
+        while (heightLeft >= 0) {
+            position = heightLeft - imgHeight;
+            pdf.addPage();
+            pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+            heightLeft -= pageHeight;
+        }
+        
+        pdf.save(`gorsel_personel_raporu_${new Date().toISOString().split('T')[0]}.pdf`);
+        showSuccessModal('Görsel PDF raporu başarıyla indirildi!');
+        
+    } catch (error) {
+        console.error('Görsel PDF oluşturma hatası:', error);
+        showSuccessModal('Görsel PDF oluşturulurken hata oluştu: ' + error.message);
+    } finally {
+        showLoading(false);
+    }
+}
+
+// Yazdırılabilir HTML raporu oluşturma
+function createPrintableReport(filteredEvaluations, filters) {
+    const today = new Date().toLocaleDateString('tr-TR');
+    const totalPersonel = new Set(filteredEvaluations.map(e => e.employeeName)).size;
+    const totalEvaluations = filteredEvaluations.length;
+    const averageScore = (filteredEvaluations.reduce((sum, e) => sum + parseFloat(e.averageScore), 0) / filteredEvaluations.length).toFixed(1);
+    const highestScore = Math.max(...filteredEvaluations.map(e => parseFloat(e.averageScore))).toFixed(1);
+    
+    let filterInfo = '';
+    if (filters.employeeFilter) filterInfo += `Personel: ${filters.employeeFilter} | `;
+    if (filters.dateFromFilter) filterInfo += `Başlangıç: ${formatDate(filters.dateFromFilter)} | `;
+    if (filters.dateToFilter) filterInfo += `Bitiş: ${formatDate(filters.dateToFilter)}`;
+    
+    const tableRows = filteredEvaluations
+        .sort((a, b) => new Date(b.evaluationDate) - new Date(a.evaluationDate))
+        .map(evaluation => `
+            <tr>
+                <td style="padding: 8px; border: 1px solid #ddd; font-weight: bold;">${evaluation.employeeName}</td>
+                <td style="padding: 8px; border: 1px solid #ddd;">${evaluation.employeePosition}</td>
+                <td style="padding: 8px; border: 1px solid #ddd;">${formatDate(evaluation.evaluationDate)}</td>
+                <td style="padding: 8px; border: 1px solid #ddd; text-align: center;">${evaluation.ratings.workQuality}/10</td>
+                <td style="padding: 8px; border: 1px solid #ddd; text-align: center;">${evaluation.ratings.teamwork}/10</td>
+                <td style="padding: 8px; border: 1px solid #ddd; text-align: center;">${evaluation.ratings.communication}/10</td>
+                <td style="padding: 8px; border: 1px solid #ddd; text-align: center;">${evaluation.ratings.responsibility}/10</td>
+                <td style="padding: 8px; border: 1px solid #ddd; text-align: center;">${evaluation.ratings.creativity}/10</td>
+                <td style="padding: 8px; border: 1px solid #ddd; text-align: center; font-weight: bold; background-color: #f8f9fa;">${evaluation.averageScore}/10</td>
+            </tr>
+        `).join('');
+    
+    return `
+        <div style="max-width: 800px; margin: 0 auto; font-family: Arial, sans-serif;">
+            <div style="text-align: center; margin-bottom: 30px;">
+                <h1 style="color: #667eea; margin-bottom: 10px; font-size: 24px;">📊 Personel Değerlendirme Raporu</h1>
+                <p style="color: #666; margin: 5px 0;">Rapor Tarihi: ${today}</p>
+                ${filterInfo ? `<p style="color: #666; font-size: 14px;">Filtreler: ${filterInfo}</p>` : ''}
+            </div>
+            
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 30px;">
+                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 10px; text-align: center;">
+                    <h3 style="margin: 0 0 10px 0; font-size: 16px;">👥 Toplam Personel</h3>
+                    <p style="font-size: 28px; font-weight: bold; margin: 0;">${totalPersonel}</p>
+                </div>
+                <div style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; padding: 20px; border-radius: 10px; text-align: center;">
+                    <h3 style="margin: 0 0 10px 0; font-size: 16px;">📝 Toplam Değerlendirme</h3>
+                    <p style="font-size: 28px; font-weight: bold; margin: 0;">${totalEvaluations}</p>
+                </div>
+                <div style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; padding: 20px; border-radius: 10px; text-align: center;">
+                    <h3 style="margin: 0 0 10px 0; font-size: 16px;">⭐ Ortalama Puan</h3>
+                    <p style="font-size: 28px; font-weight: bold; margin: 0;">${averageScore}/10</p>
+                </div>
+                <div style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: white; padding: 20px; border-radius: 10px; text-align: center;">
+                    <h3 style="margin: 0 0 10px 0; font-size: 16px;">🏆 En Yüksek Puan</h3>
+                    <p style="font-size: 28px; font-weight: bold; margin: 0;">${highestScore}/10</p>
+                </div>
+            </div>
+            
+            <div style="background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
+                <table style="width: 100%; border-collapse: collapse; font-size: 11px;">
+                    <thead>
+                        <tr style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                            <th style="padding: 12px 8px; text-align: left; font-weight: bold;">Personel</th>
+                            <th style="padding: 12px 8px; text-align: left; font-weight: bold;">Pozisyon</th>
+                            <th style="padding: 12px 8px; text-align: left; font-weight: bold;">Tarih</th>
+                            <th style="padding: 12px 8px; text-align: center; font-weight: bold;">İş Kalitesi</th>
+                            <th style="padding: 12px 8px; text-align: center; font-weight: bold;">Takım Çalışması</th>
+                            <th style="padding: 12px 8px; text-align: center; font-weight: bold;">İletişim</th>
+                            <th style="padding: 12px 8px; text-align: center; font-weight: bold;">Sorumluluk</th>
+                            <th style="padding: 12px 8px; text-align: center; font-weight: bold;">Yaratıcılık</th>
+                            <th style="padding: 12px 8px; text-align: center; font-weight: bold;">Ortalama</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${tableRows}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div style="margin-top: 30px; text-align: center; color: #666; font-size: 12px;">
+                <p>📊 Personel Değerlendirme Sistemi tarafından oluşturulmuştur.</p>
+                <p>Bu rapor ${today} tarihinde otomatik olarak oluşturulmuştur.</p>
+            </div>
+        </div>
+    `;
 }
