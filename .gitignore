@@ -1,2 +1,4 @@
 backups/
+php/
+php*.zip
 *-evaluations_data.json
