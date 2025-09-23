@@ -5,7 +5,11 @@ header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE');
 header('Access-Control-Allow-Headers: Content-Type');
 
 $method = $_SERVER['REQUEST_METHOD'];
-$data_file = 'evaluations_data.json';
+
+// Makine adı ve kullanıcı kodu al
+$hostname = gethostname() ?: $_SERVER['SERVER_ADDR'];
+$userCode = 'admin'; // Varsayılan kullanıcı kodu, gerektiğinde değiştirilebilir
+$data_file = $hostname . '-' . $userCode . '-evaluations_data.json';
 
 // Veri dosyasını okuma fonksiyonu
 function readEvaluations($file) {
@@ -23,9 +27,9 @@ function writeEvaluations($file, $data) {
 }
 
 // Backup oluşturma fonksiyonu
-function createBackup($file) {
+function createBackup($file, $hostname, $userCode) {
     if (file_exists($file)) {
-        $backup_file = 'backups/evaluations_backup_' . date('Y-m-d_H-i-s') . '.json';
+        $backup_file = 'backups/' . $hostname . '-' . $userCode . '-evaluations_backup_' . date('Y-m-d_H-i-s') . '.json';
         
         // Backup klasörü oluştur
         if (!is_dir('backups')) {
@@ -35,7 +39,7 @@ function createBackup($file) {
         copy($file, $backup_file);
         
         // Eski backupları temizle (30 günden eski)
-        $backup_files = glob('backups/evaluations_backup_*.json');
+        $backup_files = glob('backups/' . $hostname . '-' . $userCode . '-evaluations_backup_*.json');
         foreach ($backup_files as $backup) {
             if (filemtime($backup) < time() - (30 * 24 * 60 * 60)) {
                 unlink($backup);
@@ -90,7 +94,7 @@ switch ($method) {
         ];
         
         // Backup oluştur
-        createBackup($data_file);
+        createBackup($data_file, $hostname, $userCode);
         
         $evaluations[] = $new_evaluation;
         
@@ -127,7 +131,7 @@ switch ($method) {
         for ($i = 0; $i < count($evaluations); $i++) {
             if ($evaluations[$i]['id'] == $input['id']) {
                 // Backup oluştur
-                createBackup($data_file);
+                createBackup($data_file, $hostname, $userCode);
                 
                 $evaluations[$i] = array_merge($evaluations[$i], [
                     'employeeName' => trim($input['employeeName']),
@@ -172,7 +176,7 @@ switch ($method) {
         $original_count = count($evaluations);
         
         // Backup oluştur
-        createBackup($data_file);
+        createBackup($data_file, $hostname, $userCode);
         
         $evaluations = array_filter($evaluations, function($eval) use ($input) {
             return $eval['id'] != $input['id'];
