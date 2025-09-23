@@ -311,6 +311,7 @@
     <footer class="footer">
         <div class="container">
             <p>&copy; 2024 Personel Değerlendirme Sistemi. Tüm hakları saklıdır.</p>
+            <p><a href="https://github.com/engintalay/PersonelDegerlendirme" target="_blank" style="color: #667eea; text-decoration: none;"><i class="fab fa-github"></i> GitHub</a></p>
         </div>
     </footer>
 
